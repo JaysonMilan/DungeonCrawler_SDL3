@@ -49,6 +49,16 @@ public:
             }
 
             if (!ai.stunned) {
+                bool running = (ai_dx != 0.0f || ai_dy != 0.0f);
+                if (ai_dx < 0) sprite.flip = true;
+                if (ai_dx > 0) sprite.flip = false;
+
+                if (ai_dx != 0.0f && ai_dy != 0.0f) {
+                    constexpr float diag = 0.70710678f;
+                    ai_dx *= diag;
+                    ai_dy *= diag;
+                }
+
                 pos.x += ai_dx;
                 SDL_FRect erect = hbox.rect(pos);
                 for (const auto& obs : session.tilemap.obstacles) {
@@ -68,10 +78,7 @@ public:
                     }
                 }
 
-                bool running = (ai_dx != 0.0f || ai_dy != 0.0f);
                 sprite.action = running ? 1 : 0;
-                if (ai_dx < 0) sprite.flip = true;
-                if (ai_dx > 0) sprite.flip = false;
 
                 if (dist < ATTACK_RANGE && !player_hp.hit && player_hp.alive) {
                     player_hp.current -= MELEE_DAMAGE;
