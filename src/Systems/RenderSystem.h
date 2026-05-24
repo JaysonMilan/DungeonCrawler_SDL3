@@ -30,11 +30,12 @@ public:
 
     void drawCharacters(entt::registry& reg, const std::vector<CharacterAnims>& mob_anims,
                         const Camera& cam) {
-        auto view = reg.view<Position, AnimatedSprite, Health>();
+        auto view = reg.view<Position, AnimatedSprite, Health, Hitbox>();
         for (auto entity : view) {
             auto& pos = view.get<Position>(entity);
             auto& sprite = view.get<AnimatedSprite>(entity);
             auto& hp = view.get<Health>(entity);
+            auto& hbox = view.get<Hitbox>(entity);
 
             if (!hp.alive && !reg.all_of<PlayerTag>(entity)) continue;
 
@@ -50,8 +51,8 @@ public:
             float sw = tw * sprite.scale;
             float sh = th * sprite.scale;
 
-            float sx = pos.x - cam.x - sw * 0.5f;
-            float sy = pos.y - cam.y - sh * 0.5f + sprite.draw_offset_y;
+            float sx = pos.x - cam.x - hbox.w * 0.5f;
+            float sy = pos.y - cam.y - hbox.h * 0.5f + sprite.draw_offset_y;
 
             SDL_FRect dst = {sx, sy, sw, sh};
             SDL_FlipMode flip = sprite.flip ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
